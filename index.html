@@ -189,6 +189,22 @@
 </style>
 </head>
 <body>
+<script>
+window.__checkFresh=function(){
+  try{
+    var cur=(document.body.innerHTML.match(/20\d\d년 \d+월 \d+일 기준 업데이트/)||[])[0];
+    fetch(location.pathname+'?fresh='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+      var next=(t.match(/20\d\d년 \d+월 \d+일 기준 업데이트/)||[])[0];
+      if(next&&cur&&next!==cur&&!sessionStorage.getItem('gangwon-fresh-'+next)){
+        sessionStorage.setItem('gangwon-fresh-'+next,'1');
+        location.replace(location.pathname+'?v='+Date.now());
+      }
+    }).catch(function(){});
+  }catch(e){}
+};
+window.addEventListener('pageshow',function(){ window.__checkFresh(); });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) window.__checkFresh(); });
+</script>
 <div id="pw-gate" style="position:fixed;inset:0;z-index:9999;background:#edf2f7;display:flex;align-items:center;justify-content:center;padding:24px">
   <div style="background:#fff;border:1px solid #dde6ef;border-radius:20px;box-shadow:0 6px 24px rgba(23,43,77,.12);padding:32px 28px;max-width:360px;width:100%;text-align:center">
     <div style="font-size:22px;font-weight:850;color:#17202b;margin-bottom:8px">강원의아침</div>
@@ -202,7 +218,7 @@
 (function(){
   var KEY='gangwon-morning-auth';
   var gate=document.getElementById('pw-gate');
-  try{ if(localStorage.getItem(KEY)==='2027'){ gate.remove(); return; } }catch(e){}
+  try{ if(localStorage.getItem(KEY)==='2027'){ gate.remove(); if(window.__checkFresh) window.__checkFresh(); return; } }catch(e){}
   document.body.style.overflow='hidden';
   var input=document.getElementById('pw-input');
   var error=document.getElementById('pw-error');
@@ -211,6 +227,7 @@
       try{ localStorage.setItem(KEY,'2027'); }catch(e){}
       document.body.style.overflow='';
       gate.remove();
+      if(window.__checkFresh) window.__checkFresh();
     }else{
       error.style.display='block';
       input.value='';
