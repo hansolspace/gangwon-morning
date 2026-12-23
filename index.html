@@ -189,6 +189,39 @@
 </style>
 </head>
 <body>
+<div id="pw-gate" style="position:fixed;inset:0;z-index:9999;background:#edf2f7;display:flex;align-items:center;justify-content:center;padding:24px">
+  <div style="background:#fff;border:1px solid #dde6ef;border-radius:20px;box-shadow:0 6px 24px rgba(23,43,77,.12);padding:32px 28px;max-width:360px;width:100%;text-align:center">
+    <div style="font-size:22px;font-weight:850;color:#17202b;margin-bottom:8px">강원의아침</div>
+    <div style="font-size:15px;color:#687482;margin-bottom:20px">비밀번호를 입력해 주세요</div>
+    <input id="pw-input" type="password" inputmode="numeric" autocomplete="current-password" placeholder="비밀번호" style="width:100%;box-sizing:border-box;padding:14px 16px;font-size:18px;text-align:center;border:1px solid #dde6ef;border-radius:12px;outline:none">
+    <div id="pw-error" style="display:none;color:#e03131;font-size:14px;margin-top:10px">비밀번호가 맞지 않습니다</div>
+    <button id="pw-btn" style="width:100%;margin-top:16px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:#2563eb;border:none;border-radius:12px;cursor:pointer">열기</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gangwon-morning-auth';
+  var gate=document.getElementById('pw-gate');
+  try{ if(localStorage.getItem(KEY)==='2027'){ gate.remove(); return; } }catch(e){}
+  document.body.style.overflow='hidden';
+  var input=document.getElementById('pw-input');
+  var error=document.getElementById('pw-error');
+  function tryOpen(){
+    if(input.value==='2027'){
+      try{ localStorage.setItem(KEY,'2027'); }catch(e){}
+      document.body.style.overflow='';
+      gate.remove();
+    }else{
+      error.style.display='block';
+      input.value='';
+      input.focus();
+    }
+  }
+  document.getElementById('pw-btn').addEventListener('click',tryOpen);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter') tryOpen(); });
+  setTimeout(function(){ input.focus(); },100);
+})();
+</script>
 <div class="wrap">
   <header class="masthead">
     <div>
